@@ -1,0 +1,126 @@
+create database GestionTaller;
+use GestionTaller;
+CREATE TABLE proveedores (
+    id_proveedor INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(20),
+    email VARCHAR(100),
+    direccion VARCHAR(150)
+);
+
+CREATE TABLE empleados (
+    id_empleado INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    cargo VARCHAR(50) NOT NULL,  -- Mecánico, Administrador, etc.
+    telefono VARCHAR(20),
+    email VARCHAR(100)
+);
+
+CREATE TABLE clientes (
+    id_cliente INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(20),
+    email VARCHAR(100),
+    direccion VARCHAR(150)
+);
+
+CREATE TABLE motocicletas (
+    id_moto INT PRIMARY KEY AUTO_INCREMENT,
+    id_cliente INT NOT NULL,
+    marca VARCHAR(50),
+    modelo VARCHAR(50),
+    ano INT,
+    placa VARCHAR(20) UNIQUE,
+    vin VARCHAR(50)
+);
+
+CREATE TABLE repuestos (
+    id_repuesto INT PRIMARY KEY AUTO_INCREMENT,
+    id_proveedor INT,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    precio_compra DECIMAL(10,2) NOT NULL,
+    precio_venta DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE servicios (
+    id_servicio INT PRIMARY KEY AUTO_INCREMENT,
+    id_moto INT NOT NULL,
+    id_empleado INT NOT NULL,
+    fecha_servicio DATE NOT NULL,
+    descripcion TEXT NOT NULL,    -- Descripción detallada del trabajo
+    kilometraje INT,
+    costo_mano_obra DECIMAL(10,2),
+    tipo_servicio VARCHAR(50)    -- mantenimiento, reparación, garantía
+);
+
+CREATE TABLE facturas (
+    id_factura INT PRIMARY KEY AUTO_INCREMENT,
+    id_cliente INT NOT NULL,
+    id_empleado INT NOT NULL,  -- empleado que atendió
+    id_servicio INT NOT NULL,  -- vincula el servicio al que pertenece
+    fecha DATE NOT NULL,
+    total DECIMAL(10,2),
+    metodo_pago VARCHAR(30)
+);
+
+CREATE TABLE factura_detalle (
+    id_detalle INT PRIMARY KEY AUTO_INCREMENT,
+    id_factura INT NOT NULL,
+    id_repuesto INT,
+    cantidad INT NOT NULL,
+    precio_unitario DECIMAL(10,2) NOT NULL,
+    subtotal DECIMAL(10,2) NOT NULL
+);
+
+---------------------Relaciones------------------------
+alter table motocicletas
+add constraint fk_motocicletas_clientes
+foreign key (id_cliente)
+references clientes(id_cliente);
+
+alter table repuestos
+add constraint fk_repuestos_proveedores
+foreign key (id_proveedor)
+references proveedores(id_proveedor);
+
+alter table servicios
+add constraint fk_servicios_motocicletas
+foreign key (id_moto)
+references motocicletas(id_moto);
+
+alter table servicios
+add constraint fk_servicios_empleados
+foreign key (id_empleado)
+references empleados(id_empleado);
+
+alter table servicios
+add constraint fk_servicios_empleados
+foreign key (id_empleado)
+references empleados(id_empleado);
+
+alter table facturas
+add constraint fk_facturas_clientes
+foreign key (id_cliente)
+references clientes(id_cliente);
+
+alter table facturas
+add constraint fk_facturas_empleados
+foreign key (id_empleado)
+references empleados(id_empleado);
+
+alter table facturas
+add constraint fk_facturas_servicios
+foreign key (id_servicio)
+references servicios(id_servicio);
+
+alter table factura_detalle
+add constraint fk_detalles_facturas
+foreign key (id_factura)
+references facturas(id_factura);
+
+alter table factura_detalle
+add constraint fk_detalles_repuestos
+foreign key (id_repuesto)
+references repuestos(id_repuesto);
