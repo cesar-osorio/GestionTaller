@@ -95,11 +95,6 @@ add constraint fk_servicios_empleados
 foreign key (id_empleado)
 references empleados(id_empleado);
 
-alter table servicios
-add constraint fk_servicios_empleados
-foreign key (id_empleado)
-references empleados(id_empleado);
-
 alter table facturas
 add constraint fk_facturas_clientes
 foreign key (id_cliente)
